@@ -1,0 +1,1052 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Agendamento | Escola Emília Cabral</title>
+
+  <style>
+    :root {
+      --verde: #16834a;
+      --verde-escuro: #105c36;
+      --verde-claro: #e8f6ee;
+      --branco: #ffffff;
+      --fundo: #f4f8f5;
+      --texto: #24372c;
+      --cinza: #75847a;
+      --borda: #e1eae4;
+      --vermelho: #d64b4b;
+      --sombra: 0 10px 30px rgba(20, 70, 43, .07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      min-height: 74px;
+      background: var(--branco);
+      border-bottom: 1px solid var(--borda);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 5%;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--verde-escuro);
+      font-weight: 800;
+    }
+
+    .marca-icone {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--verde), #4abd7b);
+      color: white;
+      font-size: 23px;
+    }
+
+    .marca small {
+      display: block;
+      margin-top: 4px;
+      color: var(--cinza);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .botao {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 17px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .botao:hover {
+      transform: translateY(-1px);
+    }
+
+    .botao-verde {
+      background: var(--verde);
+      color: white;
+    }
+
+    .botao-verde:hover {
+      background: var(--verde-escuro);
+    }
+
+    .botao-claro {
+      background: var(--verde-claro);
+      color: var(--verde);
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 32px auto;
+    }
+
+    .hero {
+      color: white;
+      padding: 34px;
+      border-radius: 20px;
+      background: linear-gradient(120deg, #105c36, #209b5b);
+      box-shadow: var(--sombra);
+      margin-bottom: 30px;
+    }
+
+    .hero h1 {
+      font-size: clamp(25px, 4vw, 35px);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #e1f5e9;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    .titulo-secao {
+      margin: 28px 0 16px;
+    }
+
+    .titulo-secao h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .titulo-secao p {
+      color: var(--cinza);
+      font-size: 13px;
+    }
+
+    .colunas {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+    }
+
+    .painel {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 23px;
+      box-shadow: var(--sombra);
+    }
+
+    .painel h3 {
+      margin-bottom: 19px;
+      font-size: 17px;
+    }
+
+    .campo {
+      margin-bottom: 17px;
+    }
+
+    .campo label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .campo input,
+    .campo select {
+      width: 100%;
+      height: 46px;
+      padding: 0 12px;
+      border: 1px solid var(--borda);
+      border-radius: 9px;
+      outline: none;
+      background: white;
+      color: var(--texto);
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+      border-color: var(--verde);
+      box-shadow: 0 0 0 3px rgba(22, 131, 74, .1);
+    }
+
+    .grade-horarios {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .horario {
+      padding: 12px 5px;
+      border: 1px solid var(--borda);
+      border-radius: 9px;
+      background: #f0f3f1;
+      color: #9aa49e;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+
+    .horario.disponivel {
+      background: var(--verde-claro);
+      border-color: #c8e9d4;
+      color: var(--verde);
+      cursor: pointer;
+    }
+
+    .horario.disponivel:hover {
+      border-color: var(--verde);
+    }
+
+    .horario.selecionado {
+      background: var(--verde);
+      border-color: var(--verde);
+      color: white;
+    }
+
+    .horario small {
+      display: block;
+      font-size: 10px;
+      margin-top: 5px;
+    }
+
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 15px 0;
+      font-size: 12px;
+      color: var(--cinza);
+    }
+
+    .bolinha {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .bolinha-livre {
+      background: #25a764;
+    }
+
+    .bolinha-ocupado {
+      background: #aab4ad;
+    }
+
+    .mensagem {
+      display: none;
+      padding: 12px;
+      margin-top: 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .mensagem.sucesso {
+      display: block;
+      background: #e8f6ee;
+      color: #176c40;
+    }
+
+    .mensagem.erro {
+      display: block;
+      background: #fff0f0;
+      color: #b83232;
+    }
+
+    .vazio {
+      background: #f8faf8;
+      padding: 18px;
+      text-align: center;
+      color: var(--cinza);
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .reserva {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 9px;
+    }
+
+    .reserva-horario {
+      color: var(--verde);
+      font-weight: 800;
+      font-size: 13px;
+      min-width: 95px;
+    }
+
+    .reserva-info strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .reserva-info small {
+      color: var(--cinza);
+      font-size: 11px;
+    }
+
+    .observacao {
+      color: var(--cinza);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 13px;
+    }
+
+    .rodape {
+      padding: 28px 15px;
+      text-align: center;
+      color: var(--cinza);
+      font-size: 12px;
+    }
+
+    /* Área administrativa */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 35, 22, .65);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .modal.ativo {
+      display: grid;
+    }
+
+    .cartao-login {
+      background: white;
+      width: min(390px, 100%);
+      border-radius: 17px;
+      padding: 28px;
+      box-shadow: var(--sombra);
+    }
+
+    .cartao-login h2 {
+      margin-bottom: 7px;
+    }
+
+    .cartao-login > p {
+      color: var(--cinza);
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .dashboard {
+      display: none;
+      margin-top: 35px;
+    }
+
+    .dashboard.ativo {
+      display: block;
+    }
+
+    .cabecalho-dashboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 17px;
+    }
+
+    .indicadores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .indicador {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--sombra);
+    }
+
+    .indicador span {
+      color: var(--cinza);
+      font-size: 12px;
+    }
+
+    .indicador strong {
+      display: block;
+      color: var(--verde);
+      font-size: 29px;
+      margin-top: 9px;
+    }
+
+    .tabela-conteiner {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 13px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--borda);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--cinza);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 800px) {
+      .colunas {
+        grid-template-columns: 1fr;
+      }
+
+      .indicadores {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        padding: 12px 4%;
+      }
+
+      .marca {
+        font-size: 12px;
+      }
+
+      .marca-icone {
+        width: 37px;
+        height: 37px;
+      }
+
+      .topbar .botao {
+        padding: 10px;
+        font-size: 11px;
+      }
+
+      .hero {
+        padding: 24px 20px;
+      }
+
+      .painel {
+        padding: 17px;
+      }
+
+      .grade-horarios {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .indicadores {
+        grid-template-columns: 1fr;
+      }
+
+      .cabecalho-dashboard {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="marca">
+      <div class="marca-icone">✦</div>
+      <div>
+        ESCOLA EMÍLIA CABRAL
+        <small>Sistema de Agendamento</small>
+      </div>
+    </div>
+
+    <button class="botao botao-claro" onclick="abrirLogin()">
+      Área administrativa
+    </button>
+  </header>
+
+  <main class="container" id="areaPublica">
+
+    <section class="hero">
+      <h1>Agendamento da Sala de Informática</h1>
+      <p>
+        Consulte os horários disponíveis e faça sua reserva.
+        Todos os agendamentos são compartilhados com os professores
+        e registrados no Google Agenda da escola.
+      </p>
+    </section>
+
+    <section class="titulo-secao">
+      <h2>Novo agendamento</h2>
+      <p>Informe seus dados, escolha a data e selecione um horário livre.</p>
+    </section>
+
+    <section class="colunas">
+
+      <div class="painel">
+        <h3>Dados da reserva</h3>
+
+        <div class="campo">
+          <label for="professor">Nome do professor</label>
+          <input
+            id="professor"
+            type="text"
+            maxlength="100"
+            placeholder="Digite seu nome"
+          >
+        </div>
+
+        <div class="campo">
+          <label for="turma">Turma</label>
+          <select id="turma">
+            <option value="">Selecione a turma</option>
+            <option>6º ano regular</option>
+            <option>6º ano integral</option>
+            <option>7º ano regular</option>
+            <option>7º ano integral</option>
+            <option>8º ano regular</option>
+            <option>8º ano integral</option>
+            <option>9º ano regular</option>
+            <option>9º ano integral</option>
+            <option>1º ano técnico</option>
+            <option>1º ano regular</option>
+            <option>2º ano técnico</option>
+            <option>2º ano regular</option>
+            <option>3º ano técnico</option>
+            <option>3º ano regular</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="data">Data do agendamento</label>
+          <input id="data" type="date">
+        </div>
+
+        <div class="campo">
+          <label>Horários disponíveis</label>
+          <div id="horarios" class="vazio">
+            Selecione uma data para consultar os horários.
+          </div>
+        </div>
+
+        <div class="legenda">
+          <span><i class="bolinha bolinha-livre"></i>Disponível</span>
+          <span><i class="bolinha bolinha-ocupado"></i>Indisponível</span>
+        </div>
+
+        <button
+          id="botaoConfirmar"
+          class="botao botao-verde"
+          style="width:100%"
+          onclick="confirmarAgendamento()"
+        >
+          Confirmar agendamento
+        </button>
+
+        <div id="mensagemFormulario" class="mensagem"></div>
+
+        <p class="observacao">
+          Os horários ocupados são bloqueados automaticamente.
+          A reserva só será confirmada depois da verificação no Google Agenda.
+        </p>
+      </div>
+
+      <div class="painel">
+        <h3>Agendamentos da data</h3>
+        <p class="observacao" style="margin-top:-10px;margin-bottom:15px">
+          Veja quem já reservou a sala no dia escolhido.
+        </p>
+
+        <div id="listaReservas">
+          <div class="vazio">
+            Selecione uma data para visualizar as reservas.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="dashboard" id="dashboard">
+      <div class="cabecalho-dashboard">
+        <div class="titulo-secao">
+          <h2>Dashboard administrativa</h2>
+          <p>Resumo dos agendamentos da sala de informática.</p>
+        </div>
+
+        <button class="botao botao-claro" onclick="sairDashboard()">
+          Sair da administração
+        </button>
+      </div>
+
+      <div class="indicadores">
+        <div class="indicador">
+          <span>Reservas nos próximos 31 dias</span>
+          <strong id="totalReservas">0</strong>
+        </div>
+
+        <div class="indicador">
+          <span>Reservas de hoje</span>
+          <strong id="reservasHoje">0</strong>
+        </div>
+
+        <div class="indicador">
+          <span>Professores identificados</span>
+          <strong id="totalProfessores">0</strong>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h3>Próximos agendamentos</h3>
+
+        <div class="tabela-conteiner">
+          <table>
+            <thead>
+              <tr>
+                <th>Data e horário</th>
+                <th>Término</th>
+                <th>Reserva</th>
+              </tr>
+            </thead>
+
+            <tbody id="linhasDashboard">
+              <tr>
+                <td colspan="3">Carregando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    Escola Emília Cabral · Sistema de Agendamento
+  </footer>
+
+  <!-- Janela de login administrativo -->
+  <div class="modal" id="modalLogin">
+    <div class="cartao-login">
+      <h2>Acesso administrativo</h2>
+      <p>Entre com as credenciais da administração.</p>
+
+      <div class="campo">
+        <label for="usuarioAdmin">Usuário</label>
+        <input id="usuarioAdmin" autocomplete="username">
+      </div>
+
+      <div class="campo">
+        <label for="senhaAdmin">Senha</label>
+        <input
+          id="senhaAdmin"
+          type="password"
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button
+        class="botao botao-verde"
+        style="width:100%"
+        onclick="entrarAdmin()"
+      >
+        Entrar
+      </button>
+
+      <button
+        class="botao botao-claro"
+        style="width:100%;margin-top:9px"
+        onclick="fecharLogin()"
+      >
+        Cancelar
+      </button>
+
+      <div id="mensagemLogin" class="mensagem"></div>
+    </div>
+  </div>
+
+  <script>
+    let horarioSelecionado = null;
+    let tokenAdmin = null;
+
+    const elemento = id => document.getElementById(id);
+
+    function dataLocalHoje() {
+      const agora = new Date();
+      const ano = agora.getFullYear();
+      const mes = String(agora.getMonth() + 1).padStart(2, "0");
+      const dia = String(agora.getDate()).padStart(2, "0");
+
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function mostrarMensagem(id, texto, tipo) {
+      const caixa = elemento(id);
+      caixa.textContent = texto;
+      caixa.className = "mensagem " + tipo;
+    }
+
+    function limparMensagem(id) {
+      const caixa = elemento(id);
+      caixa.textContent = "";
+      caixa.className = "mensagem";
+    }
+
+    function iniciarSistema() {
+      elemento("data").min = dataLocalHoje();
+      elemento("data").value = dataLocalHoje();
+
+      elemento("data").addEventListener("change", carregarDia);
+
+      carregarDia();
+
+      // Atualiza a agenda periodicamente.
+      setInterval(() => {
+        if (elemento("data").value) {
+          carregarDia(true);
+        }
+
+        if (tokenAdmin) {
+          carregarDashboard();
+        }
+      }, 20000);
+    }
+
+    function carregarDia(silencioso = false) {
+      const data = elemento("data").value;
+      const selecaoAnterior = horarioSelecionado;
+
+      horarioSelecionado = null;
+
+      if (!data) return;
+
+      if (!silencioso) {
+        limparMensagem("mensagemFormulario");
+      }
+
+      elemento("horarios").className = "vazio";
+      elemento("horarios").textContent = "Consultando horários...";
+
+      elemento("listaReservas").innerHTML =
+        '<div class="vazio">Carregando reservas...</div>';
+
+      // Busca horários livres e ocupados.
+      google.script.run
+        .withSuccessHandler(resposta => {
+          if (!resposta.success) {
+            elemento("horarios").textContent = resposta.message;
+            return;
+          }
+
+          if (!resposta.slots.length) {
+            elemento("horarios").className = "vazio";
+            elemento("horarios").textContent =
+              resposta.message || "Não há horários configurados para esta data.";
+            return;
+          }
+
+          elemento("horarios").className = "grade-horarios";
+
+          elemento("horarios").innerHTML = resposta.slots.map(item => {
+            const classe = item.available ? "disponivel" : "";
+            const desabilitado = item.available ? "" : "disabled";
+            const situacao = item.available ? "Disponível" : "Indisponível";
+
+            return `
+              <button
+                class="horario ${classe}"
+                ${desabilitado}
+                data-inicio="${item.start}"
+                onclick="selecionarHorario(this, '${item.start}')"
+              >
+                ${item.start} – ${item.end}
+                <small>${situacao}</small>
+              </button>
+            `;
+          }).join("");
+
+          // Mantém a seleção se ela ainda estiver livre.
+          if (selecaoAnterior) {
+            const botao = [...elemento("horarios").querySelectorAll("button")]
+              .find(item => item.dataset.inicio === selecaoAnterior);
+
+            if (botao && botao.classList.contains("disponivel")) {
+              selecionarHorario(botao, selecaoAnterior);
+            }
+          }
+        })
+        .withFailureHandler(erro => {
+          elemento("horarios").className = "vazio";
+          elemento("horarios").textContent =
+            erro.message || "Não foi possível consultar os horários.";
+        })
+        .getAvailableSlots(data);
+
+      // Busca as reservas já feitas naquele dia.
+      google.script.run
+        .withSuccessHandler(resposta => {
+          if (!resposta.success) {
+            elemento("listaReservas").innerHTML =
+              `<div class="vazio">${escaparHTML(resposta.message)}</div>`;
+            return;
+          }
+
+          if (!resposta.bookings.length) {
+            elemento("listaReservas").innerHTML =
+              '<div class="vazio">Nenhuma reserva nesta data.</div>';
+            return;
+          }
+
+          elemento("listaReservas").innerHTML =
+            resposta.bookings.map(reserva => {
+              const nome = reserva.title
+                .replace("[ECM] ", "")
+                .replace("Sala de Informática - ", "");
+
+              return `
+                <div class="reserva">
+                  <div class="reserva-horario">
+                    ${escaparHTML(reserva.start)} – ${escaparHTML(reserva.end)}
+                  </div>
+
+                  <div class="reserva-info">
+                    <strong>${escaparHTML(nome)}</strong>
+                    <small>${escaparHTML(extrairTurma(reserva.description))}</small>
+                  </div>
+                </div>
+              `;
+            }).join("");
+        })
+        .withFailureHandler(erro => {
+          elemento("listaReservas").innerHTML =
+            `<div class="vazio">${escaparHTML(erro.message)}</div>`;
+        })
+        .getPublicBookings(data);
+    }
+
+    function selecionarHorario(botao, horario) {
+      if (!botao.classList.contains("disponivel")) return;
+
+      horarioSelecionado = horario;
+
+      document.querySelectorAll(".horario").forEach(item => {
+        item.classList.remove("selecionado");
+      });
+
+      botao.classList.add("selecionado");
+    }
+
+    function confirmarAgendamento() {
+      limparMensagem("mensagemFormulario");
+
+      const dados = {
+        teacher: elemento("professor").value.trim(),
+        className: elemento("turma").value,
+        date: elemento("data").value,
+        start: horarioSelecionado
+      };
+
+      if (
+        !dados.teacher ||
+        !dados.className ||
+        !dados.date ||
+        !dados.start
+      ) {
+        mostrarMensagem(
+          "mensagemFormulario",
+          "Preencha o nome, selecione a turma, escolha a data e um horário livre.",
+          "erro"
+        );
+        return;
+      }
+
+      const botao = elemento("botaoConfirmar");
+      botao.disabled = true;
+      botao.textContent = "Salvando agendamento...";
+
+      google.script.run
+        .withSuccessHandler(resposta => {
+          botao.disabled = false;
+          botao.textContent = "Confirmar agendamento";
+
+          if (!resposta.success) {
+            mostrarMensagem(
+              "mensagemFormulario",
+              resposta.message,
+              "erro"
+            );
+
+            carregarDia(true);
+            return;
+          }
+
+          mostrarMensagem(
+            "mensagemFormulario",
+            resposta.message,
+            "sucesso"
+          );
+
+          horarioSelecionado = null;
+          carregarDia(true);
+
+          if (tokenAdmin) {
+            carregarDashboard();
+          }
+        })
+        .withFailureHandler(erro => {
+          botao.disabled = false;
+          botao.textContent = "Confirmar agendamento";
+
+          mostrarMensagem(
+            "mensagemFormulario",
+            erro.message || "Não foi possível salvar a reserva.",
+            "erro"
+          );
+        })
+        .createBooking(dados);
+    }
+
+    function abrirLogin() {
+      elemento("modalLogin").classList.add("ativo");
+      elemento("usuarioAdmin").focus();
+    }
+
+    function fecharLogin() {
+      elemento("modalLogin").classList.remove("ativo");
+    }
+
+    function entrarAdmin() {
+      limparMensagem("mensagemLogin");
+
+      const usuario = elemento("usuarioAdmin").value;
+      const senha = elemento("senhaAdmin").value;
+
+      google.script.run
+        .withSuccessHandler(resposta => {
+          if (!resposta.success) {
+            mostrarMensagem(
+              "mensagemLogin",
+              resposta.message,
+              "erro"
+            );
+            return;
+          }
+
+          tokenAdmin = resposta.token;
+
+          fecharLogin();
+
+          elemento("dashboard").classList.add("ativo");
+
+          carregarDashboard();
+
+          elemento("dashboard").scrollIntoView({
+            behavior: "smooth"
+          });
+        })
+        .withFailureHandler(erro => {
+          mostrarMensagem(
+            "mensagemLogin",
+            erro.message || "Falha ao realizar login.",
+            "erro"
+          );
+        })
+        .adminLogin(usuario, senha);
+    }
+
+    function sairDashboard() {
+      tokenAdmin = null;
+      elemento("dashboard").classList.remove("ativo");
+    }
+
+    function carregarDashboard() {
+      if (!tokenAdmin) return;
+
+      google.script.run
+        .withSuccessHandler(resposta => {
+          if (!resposta.success) {
+            if (resposta.message.includes("Sessão")) {
+              sairDashboard();
+            }
+            return;
+          }
+
+          elemento("totalReservas").textContent = resposta.total;
+          elemento("reservasHoje").textContent = resposta.today;
+          elemento("totalProfessores").textContent = resposta.teachers;
+
+          if (!resposta.upcoming.length) {
+            elemento("linhasDashboard").innerHTML =
+              '<tr><td colspan="3">Nenhum agendamento próximo.</td></tr>';
+            return;
+          }
+
+          elemento("linhasDashboard").innerHTML =
+            resposta.upcoming.map(reserva => `
+              <tr>
+                <td>${escaparHTML(reserva.start)}</td>
+                <td>${escaparHTML(reserva.end)}</td>
+                <td>${escaparHTML(reserva.title.replace("[ECM] ", ""))}</td>
+              </tr>
+            `).join("");
+        })
+        .withFailureHandler(erro => {
+          console.error(erro);
+        })
+        .getAdminDashboard(tokenAdmin);
+    }
+
+    function extrairTurma(descricao) {
+      const resultado = (descricao || "").match(/Turma:\s*(.+)/);
+      return resultado ? resultado[1] : "Reserva no calendário";
+    }
+
+    function escaparHTML(valor) {
+      return String(valor || "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[caractere]);
+    }
+
+    window.addEventListener("load", iniciarSistema);
+  </script>
+
+</body>
+</html>
