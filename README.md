@@ -1,1 +1,0 @@
-# agenda-da-sala-de-informatica
